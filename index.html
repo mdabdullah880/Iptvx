@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flixoura - Advanced IPTV Player</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="https://vjs.zencdn.net/8.6.1/video-js.css" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="toast-container"></div>
+
+    <nav class="navbar">
+        <div class="container">
+            <a href="#home" class="navbar-brand">
+                <span class="material-icons">play_circle</span>
+                Flixoura
+            </a>
+            
+            <button class="mobile-menu-toggle" onclick="toggleMobileMenu()">
+                <span class="material-icons">menu</span>
+            </button>
+            
+            <ul class="nav-menu" id="nav-menu">
+                <li><a href="#home" class="nav-link active" data-page="home"><span class="material-icons">home</span> Home</a></li>
+                <li><a href="#player" class="nav-link" data-page="player"><span class="material-icons">play_circle_filled</span> Player</a></li>
+                <li><a href="#library" class="nav-link" data-page="library"><span class="material-icons">video_library</span> Library</a></li>
+                <li><a href="#stats" class="nav-link" data-page="stats"><span class="material-icons">analytics</span> Stats</a></li>
+                <li><a href="#settings" class="nav-link" data-page="settings"><span class="material-icons">settings</span> Settings</a></li>
+                <li>
+                    <button class="theme-toggle" onclick="ThemeManager.toggle()">
+                        <span class="material-icons" id="theme-icon">light_mode</span>
+                    </button>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <div id="home-page" class="page active">
+        <div class="container">
+            <div class="hero">
+                <h1>Flixoura</h1>
+                <p>Advanced IPTV Player with Multi-Protocol Support</p>
+                <div class="hero-actions">
+                    <button class="btn btn-large" onclick="Router.navigate('player')">
+                        <span class="material-icons">play_arrow</span> Start Watching
+                    </button>
+                    <button class="btn btn-outline btn-large" onclick="Router.navigate('library')">
+                        <span class="material-icons">video_library</span> My Library
+                    </button>
+                </div>
+            </div>
+
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🎬</div>
+                    <h3>5 Player Options</h3>
+                    <p>Native HTML5, PlayerJS, Video.js, Clappr, and DPlayer for maximum compatibility</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📡</div>
+                    <h3>Multi-Protocol</h3>
+                    <p>Support for M3U, Xtream Codes, and Stalker Portal</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h3>HLS Streaming</h3>
+                    <p>Advanced adaptive bitrate streaming with HLS.js</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⭐</div>
+                    <h3>Smart Features</h3>
+                    <p>Favorites, watch history, and resume playback</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔍</div>
+                    <h3>Advanced Filters</h3>
+                    <p>Search, sort, and filter channels by multiple criteria</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🎨</div>
+                    <h3>Modern Design</h3>
+                    <p>Clean, responsive interface with dark and light themes</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="player-page" class="page">
+        <div class="container">
+            <div class="section-card">
+                <h2>Load Content</h2>
+                
+                <div class="playlist-type-selector">
+                    <div class="playlist-type-btn active" onclick="PlaylistLoader.selectType('m3u')" data-type="m3u">
+                        <span class="material-icons">list</span>
+                        <h4>M3U Playlist</h4>
+                        <p>Local, URL, or Text</p>
+                    </div>
+                    <div class="playlist-type-btn" onclick="PlaylistLoader.selectType('xtream')" data-type="xtream">
+                        <span class="material-icons">cloud</span>
+                        <h4>Xtream Codes</h4>
+                        <p>Server API</p>
+                    </div>
+                    <div class="playlist-type-btn" onclick="PlaylistLoader.selectType('stalker')" data-type="stalker">
+                        <span class="material-icons">router</span>
+                        <h4>Stalker Portal</h4>
+                        <p>Portal URL</p>
+                    </div>
+                </div>
+
+                <div id="m3u-content" class="playlist-content active">
+                    <div class="tab-container">
+                        <button class="tab-btn active" data-tab="url" onclick="switchTab('url')">URL</button>
+                        <button class="tab-btn" data-tab="paste" onclick="switchTab('paste')">Paste</button>
+                        <button class="tab-btn" data-tab="upload" onclick="switchTab('upload')">Upload</button>
+                    </div>
+
+                    <div class="tab-content active" id="url-tab">
+                        <input type="text" id="playlist-url" placeholder="Enter M3U URL">
+                        <button class="btn" onclick="PlaylistLoader.loadFromURL()">
+                            <span class="material-icons">cloud_download</span> Load from URL
+                        </button>
+                    </div>
+
+                    <div class="tab-content" id="paste-tab">
+                        <textarea id="playlist-text" placeholder="Paste M3U content here..."></textarea>
+                        <input type="text" id="playlist-name" placeholder="Playlist name (optional)">
+                        <button class="btn" onclick="PlaylistLoader.loadFromText()">
+                            <span class="material-icons">playlist_add</span> Load Playlist
+                        </button>
+                    </div>
+
+                    <div class="tab-content" id="upload-tab">
+                        <div class="drop-zone" id="drop-zone">
+                            <span class="material-icons">cloud_upload</span>
+                            <p>Drag & drop M3U file or click to browse</p>
+                        </div>
+                        <input type="file" id="file-input" accept=".m3u,.m3u8" style="display:none;">
+                    </div>
+                </div>
+
+                <div id="xtream-content" class="playlist-content">
+                    <input type="text" id="xtream-url" placeholder="Server URL (e.g., http://server.com:8080)">
+                    <input type="text" id="xtream-username" placeholder="Username">
+                    <input type="password" id="xtream-password" placeholder="Password">
+                    <button class="btn" onclick="PlaylistLoader.loadFromXtream()">
+                        <span class="material-icons">cloud</span> Connect to Xtream
+                    </button>
+                </div>
+
+                <div id="stalker-content" class="playlist-content">
+                    <input type="text" id="stalker-url" placeholder="Portal URL (e.g., http://portal.com)">
+                    <input type="text" id="stalker-mac" placeholder="MAC Address (e.g., 00:1A:79:XX:XX:XX)">
+                    <button class="btn" onclick="PlaylistLoader.loadFromStalker()">
+                        <span class="material-icons">router</span> Connect to Portal
+                    </button>
+                </div>
+            </div>
+
+            <div class="section-card" id="player-container" style="display:none;">
+                <div id="native-player-container" class="player-container">
+                    <video id="video-player" controls></video>
+                </div>
+                
+                <div id="playerjs-player-container" class="player-container" style="display:none;">
+                    <div id="player"></div>
+                </div>
+
+                <div id="videojs-player-container" class="player-container" style="display:none;">
+                    <video id="videojs-player" class="video-js vjs-default-skin" controls></video>
+                </div>
+
+                <div id="clappr-player-container" class="player-container" style="display:none;">
+                    <div id="clappr-player"></div>
+                </div>
+
+                <div id="dplayer-container" class="player-container" style="display:none;">
+                    <div id="dplayer"></div>
+                </div>
+
+                <div style="margin-top: 20px;">
+                    <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 15px; flex-wrap: wrap;">
+                        <img id="current-logo" src="" alt="" style="max-width: 60px; max-height: 60px; border-radius: 8px; display: none;">
+                        <h3 id="current-title" style="flex: 1; margin: 0;">No channel selected</h3>
+                    </div>
+                    
+                    <div class="player-controls-bar">
+                        <div class="player-controls-group">
+                            <button class="btn-control" onclick="Player.previousEpisode()">
+                                <span class="material-icons">skip_previous</span>
+                            </button>
+                            <button class="btn-control" onclick="Player.nextEpisode()">
+                                <span class="material-icons">skip_next</span>
+                            </button>
+                            <button class="btn-control" onclick="Favorites.toggle(Player.currentPlaylist[Player.currentIndex])">
+                                <span class="material-icons">favorite</span>
+                            </button>
+                        </div>
+                        <div class="player-controls-group">
+                            <button class="btn" id="playlist-save-btn" style="display:none;" onclick="Player.saveCurrentPlaylist()">
+                                <span class="material-icons">save</span> Save
+                            </button>
+                            <button class="btn-close btn-control" onclick="Player.closePlayer()">
+                                <span class="material-icons">close</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px;">
+                    <h2 style="margin: 0;">Channels (<span id="player-count">0</span>)</h2>
+                </div>
+                
+                <div class="filter-bar">
+                    <div class="search-container" style="flex: 2;">
+                        <span class="material-icons search-icon">search</span>
+                        <input type="text" id="player-search" class="search-input" placeholder="Search channels...">
+                    </div>
+                    <select id="player-group-filter">
+                        <option value="all">All Categories</option>
+                    </select>
+                    <select id="player-sort">
+                        <option value="default">Default Order</option>
+                        <option value="name-asc">Name (A-Z)</option>
+                        <option value="name-desc">Name (Z-A)</option>
+                        <option value="date-desc">Newest First</option>
+                        <option value="date-asc">Oldest First</option>
+                    </select>
+                </div>
+                
+                <div class="card-grid" id="player-episodes-grid">
+                    <div class="empty-state">
+                        <span class="material-icons">tv_off</span>
+                        <p>Load a playlist to start watching</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="library-page" class="page">
+        <div class="container">
+            <div class="section-card">
+                <h2>My Library</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="library-playlists-count">0</div>
+                        <div class="stat-label">Saved Playlists</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="library-favorites-count">0</div>
+                        <div class="stat-label">Favorites</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="library-history-count">0</div>
+                        <div class="stat-label">Watch History</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <h3>⭐ Favorites</h3>
+                <div class="card-grid" id="library-favorites"></div>
+            </div>
+
+            <div class="section-card">
+                <h3>💾 Saved Playlists</h3>
+                <div class="card-grid" id="library-playlists"></div>
+            </div>
+
+            <div class="section-card">
+                <h3>🕒 Watch History</h3>
+                <div class="card-grid" id="library-history"></div>
+                <button class="btn btn-secondary" onclick="WatchHistory.clearHistory()">
+                    <span class="material-icons">delete_sweep</span> Clear History
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="stats-page" class="page">
+        <div class="container">
+            <div class="section-card">
+                <h2>Statistics</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="stats-playlists">0</div>
+                        <div class="stat-label">Total Playlists</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="stats-channels">0</div>
+                        <div class="stat-label">Total Channels</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="stats-watched">0</div>
+                        <div class="stat-label">Videos Watched</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="stats-favorites">0</div>
+                        <div class="stat-label">Favorites</div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 24px;">
+                <div class="section-card">
+                    <h3>Top Categories</h3>
+                    <div id="stats-top-categories"></div>
+                </div>
+
+                <div class="section-card">
+                    <h3>Recent Activity</h3>
+                    <div id="stats-recent"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="settings-page" class="page">
+        <div class="container">
+            <div class="section-card">
+                <h2>Settings</h2>
+                
+                <div style="margin-bottom: 30px;">
+                    <h3>Player Selection</h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 16px;">Choose your preferred video player</p>
+                    <select id="setting-player" style="max-width: 400px;">
+                        <option value="native">Native HTML5 Player</option>
+                        <option value="playerjs">PlayerJS</option>
+                        <option value="videojs">Video.js</option>
+                        <option value="clappr">Clappr</option>
+                        <option value="dplayer">DPlayer</option>
+                    </select>
+                </div>
+
+                <div style="margin-bottom: 30px;">
+                    <h3>Playback Settings</h3>
+                    <label style="display: flex; align-items: center; gap: 10px; margin: 16px 0; cursor: pointer;">
+                        <input type="checkbox" id="setting-autoplay">
+                        <span>Autoplay videos on load</span>
+                    </label>
+                    
+                    <label style="display: flex; align-items: center; gap: 10px; margin: 16px 0; cursor: pointer;">
+                        <input type="checkbox" id="setting-auto-next">
+                        <span>Automatically play next video</span>
+                    </label>
+                    
+                    <label style="display: block; margin: 16px 0;">
+                        <span style="display: block; margin-bottom: 8px; font-weight: 500;">Quality</span>
+                        <select id="setting-quality" style="max-width: 250px;">
+                            <option value="auto">Auto</option>
+                            <option value="1080p">1080p Full HD</option>
+                            <option value="720p">720p HD</option>
+                            <option value="480p">480p SD</option>
+                        </select>
+                    </label>
+                </div>
+
+                <button class="btn" onclick="Settings.save()">
+                    <span class="material-icons">save</span> Save Settings
+                </button>
+
+                <div style="border-top: 1px solid var(--border); padding-top: 30px; margin-top: 30px;">
+                    <h3>Data Management</h3>
+                    <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px;">
+                        <button class="btn btn-secondary" onclick="Settings.exportData()">
+                            <span class="material-icons">download</span> Export Data
+                        </button>
+                        <button class="btn btn-secondary" onclick="Settings.clearAllData()">
+                            <span class="material-icons">delete_forever</span> Clear All Data
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+    <script src="https://vjs.zencdn.net/8.6.1/video.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/clappr@latest/dist/clappr.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dplayer@latest/dist/DPlayer.min.js"></script>
+    <script src="https://promoviex.vercel.app/playlist/playjs/playerjs.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
